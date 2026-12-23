@@ -32,6 +32,7 @@ Maarg can't tell you whether a bed or doctor is free right now, or whether a rec
 - **Evidence** (`/audit/F00001`): what supports the answer, what's missing, and the scores one tap deeper.
 - **Emergency** (`/emergency`): calls 112 and gives you the words to read out. Maarg never dials a hospital, because no hospital number has been verified.
 - **Where care is missing** (`/map`): how far each PIN code is from supported care.
+- **Install it**: Maarg can be added to a phone's home screen from its first page, in English or Hindi. No app store needed.
 - **For hospitals** (`/portal/login`): hospitals register and send corrections with photo proof. A person reviews each one.
 
 Every public screen is also in Hindi under `/hi`.

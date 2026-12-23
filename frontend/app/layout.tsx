@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: "Maarg: find a hospital that can treat you", template: "%s | Maarg" },
   description:
     "Say what care you need and where you are. Maarg shows the nearest hospitals on a map, whether each one's record supports the care, and what's missing.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Maarg", statusBarStyle: "default" },
 };
 export const viewport: Viewport = {
   viewportFit: "cover",

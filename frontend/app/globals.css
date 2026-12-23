@@ -232,6 +232,17 @@
   .foot .help { width: 100%; }
   .help span { color: var(--path-text); text-decoration: underline; text-underline-offset: 4px; }
 
+  .install { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px 14px; margin: 16px 20px 0; padding: 14px; border-radius: 20px; background: var(--wash); }
+  .install > svg { width: 52px; height: 52px; fill: #fff; }
+  .install rect { fill: #1d3fe0; }
+  .install > svg path + path { fill: none; stroke: #1d3fe0; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+  .install .btn { min-height: 48px; padding: 8px 18px; }
+  .steps { grid-column: 1 / -1; display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .steps ol { display: grid; gap: 10px; counter-reset: step; }
+  .steps li { display: flex; gap: 12px; counter-increment: step; }
+  .steps li::before { content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--path); color: var(--on-path); font-size: var(--t-small); font-weight: 600; line-height: 26px; text-align: center; }
+  .steps .icon { display: inline; width: 22px; height: 22px; margin-left: 2px; vertical-align: -3px; }
+
   /* Finder */
   .finder > * + * { margin-top: 12px; }
   .finder .step { margin-top: 2px; }
@@ -380,7 +391,7 @@
   .review { display: grid; gap: 12px; width: 100%; }
   .signed { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 32px; }
 
-  @media (max-width: 374px) { .top a { padding-inline: 11px; } .tiles button { padding-inline: 9px; gap: 8px; } }
+  @media (max-width: 374px) { .install { grid-template-columns: 52px 1fr; } .install .btn { grid-column: 1 / -1; } .top a { padding-inline: 11px; } .tiles button { padding-inline: 9px; gap: 8px; } }
   @media (min-width: 640px) { .page .pair { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 900px) {
     h1 { font-size: 38px; }
@@ -389,7 +400,7 @@
     .grip { display: none; }
     .sample { padding-inline: 32px; }
     .panel { padding: 26px 32px 8px; }
-    .foot { margin-inline: 32px; }
+    .foot, .install { margin-inline: 32px; }
     .row h3 :is(a, button)::after { inset: 0 -32px; }
     .top { padding: 16px 20px; }
     .top:not([data-portal]) .brand { width: calc(clamp(420px, 34vw, 500px) - 40px); background: none; box-shadow: none; padding: 0 12px; margin-right: auto; }

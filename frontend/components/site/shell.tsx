@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Stage } from "@/components/map/stage";
+import { Install } from "@/components/site/install";
 import { META } from "@/lib/hospitals";
 import { useLang } from "@/lib/use-lang";
 
@@ -71,6 +72,8 @@ function Sheet({ children }: { children: ReactNode }) {
       {isOnline ? null : <p className="sample" role="status">{t("offline")}</p>}
       {children}
       <Footer />
+      {/* Last, so it never pushes anything aside when it appears. Not in the middle of a search. */}
+      {["/", "/hi", "/about", "/hi/about"].includes(pathname) ? <Install /> : null}
     </div>
   );
 }

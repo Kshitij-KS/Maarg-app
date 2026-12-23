@@ -22,6 +22,22 @@ export const COPY = {
   sosHelp: ["What to say", "क्या कहना है"],
   call112: ["Call 112", "112 पर कॉल करें"],
 
+  appAbout: [
+    "Find the nearest hospital in India whose own record supports the care you need.",
+    "भारत में सबसे नज़दीकी अस्पताल खोजें, जिसके रिकॉर्ड से आपके इलाज की पुष्टि होती है।",
+  ],
+  install: ["Install Maarg", "मार्ग इंस्टॉल करें"],
+  installWhy: ["One tap away, even without internet.", "एक टैप में खुले, इंटरनेट न हो तब भी।"],
+  installDo: ["Install", "इंस्टॉल करें"],
+  installHow: ["Show me how", "तरीका देखें"],
+  installDone: ["Installed. Look for the blue pin.", "इंस्टॉल हो गया। नीला पिन खोजें।"],
+  ios1: ["Tap Share", "शेयर दबाएँ"],
+  ios1b: ["If you don't see it, tap ⋯ first.", "न दिखे तो पहले ⋯ दबाएँ।"],
+  ios2: ["Choose “Add to Home Screen”, then “Add”.", "“होम स्क्रीन में जोड़ें” चुनें, फिर “जोड़ें” दबाएँ।"],
+  menu1: ["Open your browser's menu, usually ⋮", "ब्राउज़र का मेन्यू खोलें, अक्सर ⋮"],
+  menu2: ["Choose “Install app” or “Add to Home screen”.", "“ऐप इंस्टॉल करें” या “होम स्क्रीन में जोड़ें” चुनें।"],
+  installLost: ["Not there? Open this page in Chrome or Safari.", "नहीं दिखा? यह पेज Chrome या Safari में खोलें।"],
+
   askTitle: ["What do you need help with?", "किस इलाज की ज़रूरत है?"],
   care: ["Care", "इलाज"],
   careType: ["Type it, like “dialysis in Mumbai”", "लिखें, जैसे “मुंबई में डायलिसिस”"],
