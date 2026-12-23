@@ -2,7 +2,7 @@
 
 **Find the nearest hospital in India whose own record supports the care you need, and see the evidence.**
 
-Live: [maarg-ruby.vercel.app](https://maarg-ruby.vercel.app)
+Live: [maarg-app-iota.vercel.app](https://maarg-app-iota.vercel.app)
 
 > **Maarg currently shows sample data.** The hospital records are made up for testing. In an emergency in India, call **112**.
 
