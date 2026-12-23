@@ -14,11 +14,11 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install --upgrade pip
       - run: pip install -e "backend[dev]"
-      - run: ruff check src tests scripts
+      - run: ruff check app src tests scripts
         working-directory: backend
       - run: mypy app/shared src/shared
         working-directory: backend
-      - run: pytest tests/test_schemas.py tests/test_truth_schemas.py tests/trust -v
+      - run: pytest
         working-directory: backend
       - uses: actions/setup-node@v4
         with:

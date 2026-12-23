@@ -3517,7 +3517,7 @@
           "official_email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^\\s@<>\\\"']+@[^\\s@<>\\\"']+\\.[^\\s@<>\\\"']+$",
+            "pattern": "^[^\\s\\p{C}@<>\\\"']+@[^\\s\\p{C}@<>\\\"']+\\.[^\\s\\p{C}@<>\\\"']+$",
             "title": "Official Email"
           },
           "official_website": {
@@ -3583,7 +3583,7 @@
           "contact_person_email": {
             "type": "string",
             "maxLength": 254,
-            "pattern": "^[^\\s@<>\\\"']+@[^\\s@<>\\\"']+\\.[^\\s@<>\\\"']+$",
+            "pattern": "^[^\\s\\p{C}@<>\\\"']+@[^\\s\\p{C}@<>\\\"']+\\.[^\\s\\p{C}@<>\\\"']+$",
             "title": "Contact Person Email"
           },
           "proof_documents": {
