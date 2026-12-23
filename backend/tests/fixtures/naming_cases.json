@@ -1,0 +1,12 @@
+[
+  {"sentence": "C-sections are performed in an operating theatre with an anaesthetist on call.", "named": ["operating_theatre", "anaesthetist"], "verdict": "supported"},
+  {"sentence": "C-sections are performed in an operating theatre with an anesthesia machine.", "named": ["operating_theatre"], "verdict": "check"},
+  {"sentence": "The operating theatre has an anaesthesia workstation.", "named": ["operating_theatre"], "verdict": "check"},
+  {"sentence": "The operating theatre is ready. No anaesthetist is available.", "named": ["operating_theatre"], "verdict": "check"},
+  {"sentence": "No anaesthetist, obstetrician or operating theatre.", "named": [], "verdict": "check"},
+  {"sentence": "Operating theatre without an anesthesiologist.", "named": [], "verdict": "check"},
+  {"sentence": "Operating theatre in use; the anaesthetist post is vacant.", "named": ["operating_theatre"], "verdict": "check"},
+  {"sentence": "There isn't an anaesthetist but there is an operating theatre.", "named": ["operating_theatre"], "verdict": "check"},
+  {"sentence": "The operating theatre is ready; no 24x7 anaesthetist.", "named": ["operating_theatre"], "verdict": "check"},
+  {"sentence": "Operating theatre No. 2 has an anaesthetist at all hours.", "named": ["operating_theatre", "anaesthetist"], "verdict": "supported"}
+]

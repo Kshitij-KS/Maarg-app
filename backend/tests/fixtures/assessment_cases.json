@@ -1,0 +1,745 @@
+{
+ "F00001:birth": {
+  "missing": [],
+  "named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "not_named": [
+   "obstetrician"
+  ],
+  "reason": "named",
+  "verdict": "supported"
+ },
+ "F00001:c_section": {
+  "missing": [],
+  "named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "not_named": [
+   "obstetrician"
+  ],
+  "reason": "named",
+  "verdict": "supported"
+ },
+ "F00001:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "no_detail",
+  "verdict": "check"
+ },
+ "F00002:birth": {
+  "missing": [
+   "anaesthetist"
+  ],
+  "named": [],
+  "not_named": [],
+  "reason": "missing",
+  "verdict": "avoid"
+ },
+ "F00002:c_section": {
+  "missing": [
+   "anaesthetist"
+  ],
+  "named": [],
+  "not_named": [],
+  "reason": "missing",
+  "verdict": "avoid"
+ },
+ "F00003:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "no_detail",
+  "verdict": "check"
+ },
+ "F00003:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "no_detail",
+  "verdict": "check"
+ },
+ "F00003:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "no_detail",
+  "verdict": "check"
+ },
+ "F00042:dialysis": {
+  "missing": [],
+  "named": [
+   "dialysis_machine"
+  ],
+  "not_named": [
+   "dialysis_staff"
+  ],
+  "reason": "named",
+  "verdict": "supported"
+ },
+ "F00042:icu": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "ventilator"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "F00099:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [],
+  "reason": "says_no",
+  "verdict": "avoid"
+ },
+ "demo-clean-001:birth": {
+  "missing": [],
+  "named": [
+   "operating_theatre",
+   "obstetrician"
+  ],
+  "not_named": [
+   "anaesthetist"
+  ],
+  "reason": "named",
+  "verdict": "supported"
+ },
+ "demo-clean-001:c_section": {
+  "missing": [],
+  "named": [
+   "operating_theatre",
+   "obstetrician"
+  ],
+  "not_named": [
+   "anaesthetist"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "demo-live-catch-001:surgery": {
+  "missing": [
+   "anaesthetist"
+  ],
+  "named": [],
+  "not_named": [],
+  "reason": "missing",
+  "verdict": "avoid"
+ },
+ "demo-uncertain-001:icu": {
+  "missing": [],
+  "named": [
+   "ventilator"
+  ],
+  "not_named": [],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-004:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-005:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-005:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-006:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-007:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-008:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-009:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-010:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-010:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-011:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-012:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-013:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-014:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-015:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-015:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-016:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-017:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-018:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-019:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-020:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-020:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-021:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-022:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-023:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-024:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-025:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-025:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-026:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-027:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-028:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-029:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-030:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-030:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-031:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-032:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-033:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-034:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-035:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-035:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-036:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-037:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-038:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-039:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-040:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-040:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-041:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-042:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-043:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-044:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-045:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-045:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ },
+ "mock-facility-046:newborn": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "newborn_warmer",
+   "newborn_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-047:dialysis": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "dialysis_machine",
+   "dialysis_staff"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-048:trauma": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "trauma_room",
+   "trauma_doctor"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-049:surgery": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-050:birth": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "obstetrician",
+   "anaesthetist"
+  ],
+  "reason": "thin",
+  "verdict": "check"
+ },
+ "mock-facility-050:c_section": {
+  "missing": [],
+  "named": [],
+  "not_named": [
+   "operating_theatre",
+   "anaesthetist",
+   "obstetrician"
+  ],
+  "reason": "related_only",
+  "verdict": "check"
+ }
+}

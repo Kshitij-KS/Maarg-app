@@ -1,0 +1,70 @@
+[project]
+name = "maarg-backend"
+version = "0.0.1"
+description = "Maarg: finds hospitals in India whose own records support the care someone needs."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "databricks-sql-connector",
+    "fastapi",
+    "uvicorn[standard]",
+    "python-dotenv",
+    "pyyaml",
+    "httpx",
+    "python-multipart",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+]
+# Optional: server-side access to your Supabase project (REST/RPC). Do not add service role to the frontend.
+supabase = [
+    "supabase>=2.0",
+]
+data = [
+    "databricks-sdk",
+    "datamodel-code-generator",
+    "mlflow>=3.0",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "pyspark",
+]
+tracing = [
+    "mlflow>=3.0",
+]
+
+# Frontend deps live in ../frontend/package.json.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["app/shared", "src/shared"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

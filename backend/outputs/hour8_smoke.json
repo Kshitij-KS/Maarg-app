@@ -1,0 +1,359 @@
+{
+  "live_catch_query_response": {
+    "query": "Emergency C-section near Madhepura within 50km",
+    "candidates": [
+      {
+        "facility_id": "F00001",
+        "facility_name": "Madhepura District Hospital",
+        "pin_code": "852113",
+        "state": "Bihar",
+        "district": "Madhepura",
+        "lat": 25.921,
+        "lon": 86.792,
+        "facility_type": "District Hospital",
+        "normalization_version": "1.0",
+        "capabilities": [
+          {
+            "capability": "emergency_obstetric_care",
+            "claim_present": true,
+            "self_consistency_score": 0.9400000000000001,
+            "coherence_score": 0.92,
+            "peer_anomaly_score": 0.89,
+            "inference_score": 0.92,
+            "trust_score": 0.92,
+            "confidence_interval_low": 0.8,
+            "confidence_interval_high": 1.0,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "Emergency obstetric care is available 24x7 with operating theatre support.",
+                "char_start": 0,
+                "char_end": 74
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": true,
+              "inference_confidence": 0.92,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": []
+          },
+          {
+            "capability": "c_section",
+            "claim_present": true,
+            "self_consistency_score": 0.93,
+            "coherence_score": 0.91,
+            "peer_anomaly_score": 0.88,
+            "inference_score": 0.91,
+            "trust_score": 0.91,
+            "confidence_interval_low": 0.79,
+            "confidence_interval_high": 0.99,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "Emergency OT supports C-section procedures around the clock.",
+                "char_start": 0,
+                "char_end": 60
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": true,
+              "inference_confidence": 0.91,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": []
+          },
+          {
+            "capability": "anesthesiologist_coverage",
+            "claim_present": true,
+            "self_consistency_score": 0.9,
+            "coherence_score": 0.88,
+            "peer_anomaly_score": 0.85,
+            "inference_score": 0.88,
+            "trust_score": 0.88,
+            "confidence_interval_low": 0.76,
+            "confidence_interval_high": 0.96,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "Anesthesiologist is on call for emergency C-section cases.",
+                "char_start": 0,
+                "char_end": 58
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": true,
+              "inference_confidence": 0.88,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": []
+          },
+          {
+            "capability": "dialysis",
+            "claim_present": true,
+            "self_consistency_score": 0.8,
+            "coherence_score": 0.78,
+            "peer_anomaly_score": 0.75,
+            "inference_score": 0.78,
+            "trust_score": 0.78,
+            "confidence_interval_low": 0.66,
+            "confidence_interval_high": 0.86,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "Dialysis unit runs six days per week.",
+                "char_start": 0,
+                "char_end": 37
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": true,
+              "inference_confidence": 0.78,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": []
+          }
+        ],
+        "overall_trust_score": 0.9,
+        "extraction_run_ids": [
+          "mock-run-001"
+        ],
+        "last_updated": "2026-04-26T00:00:00Z"
+      },
+      {
+        "facility_id": "F00002",
+        "facility_name": "Saharsa Medical Centre",
+        "pin_code": "852201",
+        "state": "Bihar",
+        "district": "Saharsa",
+        "lat": 25.883,
+        "lon": 86.597,
+        "facility_type": "Private Hospital",
+        "normalization_version": "1.0",
+        "capabilities": [
+          {
+            "capability": "c_section",
+            "claim_present": true,
+            "self_consistency_score": 0.88,
+            "coherence_score": 0.86,
+            "peer_anomaly_score": 0.83,
+            "inference_score": 0.86,
+            "trust_score": 0.86,
+            "confidence_interval_low": 0.74,
+            "confidence_interval_high": 0.94,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "Facility record states c section is available.",
+                "char_start": 0,
+                "char_end": 46
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": true,
+              "inference_confidence": 0.86,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": []
+          },
+          {
+            "capability": "emergency_obstetric_care",
+            "claim_present": true,
+            "self_consistency_score": 0.86,
+            "coherence_score": 0.84,
+            "peer_anomaly_score": 0.8099999999999999,
+            "inference_score": 0.84,
+            "trust_score": 0.84,
+            "confidence_interval_low": 0.72,
+            "confidence_interval_high": 0.9199999999999999,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "Facility record states emergency obstetric care is available.",
+                "char_start": 0,
+                "char_end": 61
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": true,
+              "inference_confidence": 0.84,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": []
+          },
+          {
+            "capability": "anesthesiologist_coverage",
+            "claim_present": false,
+            "self_consistency_score": 0.43,
+            "coherence_score": 0.41,
+            "peer_anomaly_score": 0.38,
+            "inference_score": 0.41,
+            "trust_score": 0.41,
+            "confidence_interval_low": 0.29,
+            "confidence_interval_high": 0.49,
+            "citations": [
+              {
+                "source_field": "free_text_notes",
+                "sentence": "No full-time anesthesiologist is listed in the staffing notes.",
+                "char_start": 0,
+                "char_end": 62
+              }
+            ],
+            "inference_detail": {
+              "inferred_present": false,
+              "inference_confidence": 0.41,
+              "supporting_equipment": [],
+              "contradictions": [],
+              "inference_flags": []
+            },
+            "flags": [
+              "MISSING_ANESTHESIOLOGIST"
+            ]
+          }
+        ],
+        "overall_trust_score": 0.74,
+        "extraction_run_ids": [
+          "mock-run-001"
+        ],
+        "last_updated": "2026-04-26T00:00:00Z"
+      }
+    ],
+    "citations_per_candidate": {
+      "F00001": [
+        {
+          "source_field": "free_text_notes",
+          "sentence": "Emergency obstetric care is available 24x7 with operating theatre support.",
+          "char_start": 0,
+          "char_end": 74
+        },
+        {
+          "source_field": "free_text_notes",
+          "sentence": "Emergency OT supports C-section procedures around the clock.",
+          "char_start": 0,
+          "char_end": 60
+        },
+        {
+          "source_field": "free_text_notes",
+          "sentence": "Anesthesiologist is on call for emergency C-section cases.",
+          "char_start": 0,
+          "char_end": 58
+        }
+      ],
+      "F00002": [
+        {
+          "source_field": "free_text_notes",
+          "sentence": "Facility record states c section is available.",
+          "char_start": 0,
+          "char_end": 46
+        },
+        {
+          "source_field": "free_text_notes",
+          "sentence": "Facility record states emergency obstetric care is available.",
+          "char_start": 0,
+          "char_end": 61
+        }
+      ]
+    },
+    "critic_verdict": "partial",
+    "critic_reasoning": "Candidate set is usable but needs evidence review because it includes flagged trust issues: F00002:anesthesiologist_coverage (MISSING_ANESTHESIOLOGIST)",
+    "trace_id": "local-06fff6075ec14c36b8bd5e765cf57267"
+  },
+  "confidence_interval_audit": {
+    "facility_id": "F00042",
+    "facility_name": "Kosi Dialysis and Critical Care",
+    "pin_code": "852113",
+    "state": "Bihar",
+    "district": "Madhepura",
+    "lat": 25.913,
+    "lon": 86.806,
+    "facility_type": "Specialty Clinic",
+    "normalization_version": "1.0",
+    "capabilities": [
+      {
+        "capability": "dialysis",
+        "claim_present": true,
+        "self_consistency_score": 0.8,
+        "coherence_score": 0.78,
+        "peer_anomaly_score": 0.75,
+        "inference_score": 0.78,
+        "trust_score": 0.78,
+        "confidence_interval_low": 0.66,
+        "confidence_interval_high": 0.86,
+        "citations": [
+          {
+            "source_field": "free_text_notes",
+            "sentence": "Dialysis capability is reported with two functional hemodialysis machines.",
+            "char_start": 0,
+            "char_end": 74
+          }
+        ],
+        "inference_detail": {
+          "inferred_present": true,
+          "inference_confidence": 0.78,
+          "supporting_equipment": [],
+          "contradictions": [],
+          "inference_flags": []
+        },
+        "flags": []
+      },
+      {
+        "capability": "icu",
+        "claim_present": true,
+        "self_consistency_score": 0.6900000000000001,
+        "coherence_score": 0.67,
+        "peer_anomaly_score": 0.64,
+        "inference_score": 0.67,
+        "trust_score": 0.67,
+        "confidence_interval_low": 0.55,
+        "confidence_interval_high": 0.75,
+        "citations": [
+          {
+            "source_field": "free_text_notes",
+            "sentence": "Facility record states icu is available.",
+            "char_start": 0,
+            "char_end": 40
+          }
+        ],
+        "inference_detail": {
+          "inferred_present": true,
+          "inference_confidence": 0.67,
+          "supporting_equipment": [],
+          "contradictions": [],
+          "inference_flags": []
+        },
+        "flags": []
+      }
+    ],
+    "overall_trust_score": 0.76,
+    "extraction_run_ids": [
+      "mock-run-001"
+    ],
+    "last_updated": "2026-04-26T00:00:00Z"
+  },
+  "desert_pin_drill_in": [
+    {
+      "pin_code": "855107",
+      "state": "Bihar",
+      "district": "Kishanganj",
+      "lat": 26.1,
+      "lon": 87.95,
+      "population": 128000,
+      "capability": "emergency_obstetric_care",
+      "nearest_verified_facility_id": null,
+      "distance_km": null,
+      "desert_score": 0.91
+    }
+  ]
+}
