@@ -6,9 +6,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from app.api.guard import counter
+from app.api.guard import caller, counter
 from app.portal.api.auth import (
     ACCESS_TOKEN_TTL_SECONDS,
     REFRESH_TOKEN_TTL_SECONDS,
@@ -25,10 +25,12 @@ from app.portal.api.dependencies import current_user, require_admin
 from app.portal.db.gold_reader import facilities, facility_by_id
 from app.portal.db.portal_tables import (
     append_record,
+    exclusive,
     organization_by_facility_id,
     organization_by_id,
     registration_by_id,
     replace_record,
+    rewrite,
     session_by_id,
     user_by_email,
     user_by_id,
@@ -98,13 +100,11 @@ def _revoke(row: PortalSession) -> PortalSession:
 
 
 def _end_sessions(user_id: str) -> None:
-    while replace_record(
+    rewrite(
         "portal_sessions",
         PortalSession,
-        lambda row: row.user_id == user_id and row.status == "active",
-        _revoke,
-    ):
-        pass
+        lambda row: _revoke(row) if row.user_id == user_id and row.status == "active" else row,
+    )
 
 
 def _issue_tokens(user: PortalUser) -> TokenResponse:
@@ -119,7 +119,14 @@ def _issue_tokens(user: PortalUser) -> TokenResponse:
         expires_at=now + timedelta(seconds=ACCESS_TOKEN_TTL_SECONDS),
         refresh_expires_at=now + timedelta(seconds=REFRESH_TOKEN_TTL_SECONDS),
     )
-    append_record("portal_sessions", session)
+    with exclusive:
+        # Without this the list only ever grows, and every request reads all of it.
+        rewrite(
+            "portal_sessions",
+            PortalSession,
+            lambda row: row if row.refresh_expires_at > now else None,
+        )
+        append_record("portal_sessions", session)
     access_token = create_access_token(
         user_id=user.user_id,
         organization_id=organization_id,
@@ -204,25 +211,25 @@ def registration_status(registration_id: str) -> RegistrationStatusResponse:
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest) -> TokenResponse:
+def login(payload: LoginRequest, request: Request) -> TokenResponse:
     if is_published_login(payload.email):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
-    # Counted for every address, real or not, so the answer never says which emails exist.
-    key = f"login {payload.email.strip().lower()}"
-    if counter.wait(key, 5):
+    # Counted for every email, real or not, so the answer never says which ones exist. And per
+    # visitor, or anyone could lock a hospital out by guessing. The second count is for a
+    # crowd of visitors guessing together.
+    everyone = f"login {payload.email.lower()}"
+    key = f"{everyone} {caller(request.scope)}"
+    if counter.wait(key, 5) or counter.wait(everyone, 200):
         raise HTTPException(status_code=429, detail="Too many tries. Wait 15 minutes.")
     counter.add(key, 15 * 60)
+    counter.add(everyone, 15 * 60)
     user = user_by_email(payload.email)
-    if user and user.locked_until and user.locked_until > datetime.now(UTC):
-        raise HTTPException(status_code=429, detail="Too many tries. Wait 15 minutes.")
     # Checked even when there is no such user, so both take the same time.
     known = verify_password(payload.password, user.password_hash if user else NO_USER_HASH)
     if user is None or not known or not user.is_active:
         if user is not None:
             def mark_failed(row: PortalUser) -> PortalUser:
                 row.failed_login_attempts += 1
-                if row.failed_login_attempts % 5 == 0:
-                    row.locked_until = datetime.now(UTC) + timedelta(minutes=15)
                 return row
 
             replace_record(
@@ -302,12 +309,15 @@ def refresh_token(payload: RefreshTokenRequest) -> TokenResponse:
     portal_user = user_by_id(session.user_id)
     if portal_user is None or not portal_user.is_active:
         raise HTTPException(status_code=401, detail="Portal user not found or inactive.")
-    replace_record(
+    ended = replace_record(
         "portal_sessions",
         PortalSession,
-        lambda row: row.session_id == session.session_id,
+        lambda row: row.session_id == session.session_id and row.status == "active",
         _revoke,
     )
+    if ended is None:
+        # The same token arrived twice at the same moment, and the other one was first.
+        raise HTTPException(status_code=401, detail="Portal session is not active.")
     return _issue_tokens(portal_user)
 
 
@@ -350,17 +360,15 @@ def list_registrations(_: AdminReviewer) -> list[FacilityRegistration]:
     return registrations()
 
 
-@router.patch(
-    "/admin/registrations/{registration_id}", response_model=RegistrationReviewResponse
-)
-def review_registration(
-    registration_id: str,
-    payload: RegistrationReviewRequest,
-    reviewer_id: AdminReviewer,
-) -> RegistrationReviewResponse:
+def _decide(
+    registration_id: str, payload: RegistrationReviewRequest, reviewer_id: str
+) -> tuple[FacilityRegistration, str | None, str | None]:
+    """The decided registration, its organization, and a new password when one was made."""
     current = registration_by_id(registration_id)
     if current is None:
         raise HTTPException(status_code=404, detail="Registration not found.")
+    if current.status == "approved" and payload.status != "rejected":
+        raise HTTPException(status_code=409, detail="This hospital is already approved.")
     matched_facility_id = payload.matched_facility_id or current.matched_facility_id
     reviewed_organization_id: str | None = None
     issued_password: str | None = None
@@ -371,6 +379,8 @@ def review_registration(
                 detail="Approval requires a valid matched facility.",
             )
         existing_user = user_by_email(current.contact_person_email)
+        if existing_user and existing_user.registration_id != registration_id:
+            raise HTTPException(status_code=409, detail="This email already has an account.")
         organization = organization_by_facility_id(matched_facility_id)
         if organization is None:
             organization = Organization(
@@ -387,12 +397,29 @@ def review_registration(
             )
             append_record("organizations", organization)
         reviewed_organization_id = organization.organization_id
-        if existing_user is None:
-            password = payload.temporary_password or generate_password()
-            try:
-                validate_password_policy(password)
-            except ValueError as exc:
-                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        password = payload.temporary_password or generate_password()
+        try:
+            validate_password_policy(password)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        issued_password = password
+        if existing_user is not None:
+            # Approved, turned away, and now approved again.
+            password_hash = hash_password(password)
+            replace_record(
+                "portal_users",
+                PortalUser,
+                lambda row: row.user_id == existing_user.user_id,
+                lambda row: row.model_copy(
+                    update={
+                        "is_active": True,
+                        "password_hash": password_hash,
+                        "organization_id": reviewed_organization_id,
+                        "facility_id": matched_facility_id,
+                    }
+                ),
+            )
+        else:
             user = PortalUser(
                 user_id=str(uuid4()),
                 organization_id=organization.organization_id,
@@ -405,7 +432,15 @@ def review_registration(
                 display_name=current.contact_person_name,
             )
             append_record("portal_users", user)
-            issued_password = password
+    elif current.status == "approved" and current.portal_user_id:
+        # Turned away after being approved: their access ends now.
+        replace_record(
+            "portal_users",
+            PortalUser,
+            lambda row: row.user_id == current.portal_user_id,
+            lambda row: row.model_copy(update={"is_active": False}),
+        )
+        _end_sessions(current.portal_user_id)
 
     def update(row: FacilityRegistration) -> FacilityRegistration:
         row.status = payload.status
@@ -427,15 +462,29 @@ def review_registration(
     )
     if updated is None:
         raise HTTPException(status_code=404, detail="Registration not found.")
+    return updated, reviewed_organization_id, issued_password
+
+
+@router.patch(
+    "/admin/registrations/{registration_id}", response_model=RegistrationReviewResponse
+)
+def review_registration(
+    registration_id: str,
+    payload: RegistrationReviewRequest,
+    reviewer_id: AdminReviewer,
+) -> RegistrationReviewResponse:
+    # One decision at a time: two approvals side by side once made two accounts.
+    with exclusive:
+        updated, organization_id, password = _decide(registration_id, payload, reviewer_id)
     _audit(
         "registration.reviewed",
         actor_role=reviewer_id,
-        organization_id=reviewed_organization_id,
-        facility_id=matched_facility_id,
+        organization_id=organization_id,
+        facility_id=updated.matched_facility_id,
         target_type="registration",
         target_id=registration_id,
         metadata={"status": payload.status},
     )
     return RegistrationReviewResponse(
-        **updated.model_dump(), temporary_password=issued_password
+        **updated.model_dump(), temporary_password=password
     )

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import logging
 import os
 import time
 from collections import OrderedDict
@@ -16,11 +17,13 @@ from threading import Lock
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+logger = logging.getLogger(__name__)
 KB = 1024
 BODY_LIMIT = 64 * KB
 UPLOAD_LIMIT = 12 * KB * KB
 UPLOAD_PATH = "/portal/proof/upload"
 TOO_LARGE = "This is too large to send."
+BROKEN = "Something went wrong on our side. Try again in a moment."
 DOCS = {"/docs", "/docs/oauth2-redirect", "/redoc"}
 
 # path prefix, method, tries, seconds. The first that matches is used.
@@ -111,9 +114,12 @@ class Guard:
             await self.app(scope, receive, send)
             return
         path, method = scope["path"], scope["method"]
+        started = False
 
         async def reply(message: Message) -> None:
+            nonlocal started
             if message["type"] == "http.response.start":
+                started = True
                 have = {name.lower() for name, _ in message["headers"]}
                 extra = dict(HEADERS)
                 if path not in DOCS:
@@ -170,4 +176,12 @@ class Guard:
                 raise HTTPException(413, TOO_LARGE)
             return message
 
-        await self.app(scope, take, reply)
+        try:
+            await self.app(scope, take, reply)
+        except Exception:
+            # Answered here, inside the cross-site rules. Further out, a browser would only
+            # say that it could not connect.
+            logger.exception("%s %s failed", method, path)
+            if started:
+                raise
+            await refuse(500, BROKEN)

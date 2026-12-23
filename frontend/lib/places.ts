@@ -1,5 +1,6 @@
 import type { Point } from "@/lib/assess";
 import { haversineKm } from "@/lib/geo";
+import { inTime } from "@/lib/in-time";
 
 /** Offline Indian place and PIN lookup. Files are small and fetched only when needed. */
 /** `exact`: a well-known place with just this name, so safe to pick without asking. */
@@ -12,7 +13,7 @@ const cache = new Map<string, Promise<unknown>>();
 function load<T>(url: string): Promise<T> {
   let hit = cache.get(url) as Promise<T> | undefined;
   if (!hit) {
-    hit = fetch(url).then((r) => {
+    hit = fetch(url, { signal: inTime(20_000) }).then((r) => {
       if (r.ok) return r.json() as Promise<T>;
       throw Object.assign(new Error(`${url} ${r.status}`), { status: r.status });
     });

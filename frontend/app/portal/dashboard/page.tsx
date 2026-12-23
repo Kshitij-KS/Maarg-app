@@ -9,16 +9,8 @@ import {
   OrganizationDashboardError,
   OrganizationDashboardSkeleton,
 } from "@/components/portal/organization-dashboard";
-import { clearPortalSession, getCurrentPortalUser, getDashboard, logout } from "@/lib/portal-client";
-
-function isAuthError(e: unknown): boolean {
-  const s = String(e);
-  return (
-    /\b401\b/.test(s) ||
-    /unauthoriz/i.test(s) ||
-    /missing bearer|not authenticated|session has expired|session is not active|inactive/i.test(s)
-  );
-}
+import { problemText } from "@/components/portal/parts";
+import { clearPortalSession, getCurrentPortalUser, getDashboard, isSignedOut, logout } from "@/lib/portal-client";
 
 export default function PortalDashboardPage() {
   const router = useRouter();
@@ -26,7 +18,7 @@ export default function PortalDashboardPage() {
   const dashboardQ = useQuery({ queryKey: ["portal-dashboard"], queryFn: getDashboard, retry: 1 });
   const meQ = useQuery({ queryKey: ["portal-me"], queryFn: getCurrentPortalUser, retry: 1 });
 
-  const authError = isAuthError(dashboardQ.error) || isAuthError(meQ.error);
+  const authError = isSignedOut(dashboardQ.error) || isSignedOut(meQ.error);
 
   useEffect(() => {
     if (authError) {
@@ -51,7 +43,7 @@ export default function PortalDashboardPage() {
   if (dashboardQ.error) {
     return (
       <OrganizationDashboardError
-        message={String(dashboardQ.error)}
+        message={problemText(dashboardQ.error)}
         onRetry={() => void dashboardQ.refetch()}
       />
     );

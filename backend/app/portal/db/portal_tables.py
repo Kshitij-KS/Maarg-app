@@ -30,8 +30,9 @@ from app.shared.catalog import FIXTURES_DIR
 PORTAL_FIXTURES_DIR = FIXTURES_DIR / "portal"
 
 T = TypeVar("T", bound=BaseModel)
-# Requests run side by side; without this, two saves at once lose one of them.
-_LOCK = RLock()
+# Requests run side by side; without this, two saves at once lose one of them. Hold it for
+# as long as a decision depends on what is stored.
+exclusive = RLock()
 
 TABLE_MODELS: dict[str, type[BaseModel]] = {
     "registrations": FacilityRegistration,
@@ -51,24 +52,20 @@ def _path(table: str) -> Path:
     return PORTAL_FIXTURES_DIR / f"{table}.json"
 
 
-def _ensure_table(table: str) -> Path:
-    path = _path(table)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
-        path.write_text("[]\n", encoding="utf-8")
-    return path
-
-
 def _read_payload(table: str) -> list[dict[str, object]]:
-    path = _ensure_table(table)
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    path = _path(table)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
     if not isinstance(payload, list):
         raise ValueError(f"Portal table fixture must contain a JSON list: {path}")
     return payload
 
 
 def _write_payload(table: str, rows: list[dict[str, object]]) -> None:
-    path = _ensure_table(table)
+    path = _path(table)
+    path.parent.mkdir(parents=True, exist_ok=True)
     # Written beside the old file, then swapped, so a crash can't leave half a file.
     draft = path.with_suffix(".tmp")
     draft.write_text(json.dumps(rows, indent=2, default=str) + "\n", encoding="utf-8")
@@ -80,7 +77,7 @@ def list_records(table: str, model: type[T]) -> list[T]:
 
 
 def append_record(table: str, record: T) -> T:
-    with _LOCK:
+    with exclusive:
         rows = _read_payload(table)
         rows.append(record.model_dump(mode="json"))
         _write_payload(table, rows)
@@ -93,7 +90,7 @@ def replace_record(
     predicate: Callable[[T], bool],
     updater: Callable[[T], T],
 ) -> T | None:
-    with _LOCK:
+    with exclusive:
         rows = _read_payload(table)
         updated: T | None = None
         next_rows: list[dict[str, object]] = []
@@ -106,6 +103,13 @@ def replace_record(
         if updated is not None:
             _write_payload(table, next_rows)
         return updated
+
+
+def rewrite(table: str, model: type[T], change: Callable[[T], T | None]) -> None:
+    """Passes every row through `change` and saves once. None drops the row."""
+    with exclusive:
+        rows = [change(model.model_validate(row)) for row in _read_payload(table)]
+        _write_payload(table, [row.model_dump(mode="json") for row in rows if row is not None])
 
 
 def registrations() -> list[FacilityRegistration]:

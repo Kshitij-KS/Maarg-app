@@ -211,7 +211,7 @@ export function Finder({ care = null, where = null }: { care?: CareId | null; wh
             if (event.key === "Enter" && !event.nativeEvent.isComposing) onEnter();
             if (event.key === "Escape") setText("");
           }}
-          type="text" enterKeyHint="go" autoComplete="off" autoCorrect="off" spellCheck={false}
+          type="text" maxLength={200} enterKeyHint="go" autoComplete="off" autoCorrect="off" spellCheck={false}
         />
         {text ? (
           <button type="button" className="clear" aria-label={t("close")} onClick={() => { setText(""); input.current?.focus(); }}>

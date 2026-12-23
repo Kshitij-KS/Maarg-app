@@ -3,6 +3,8 @@
 // TODO: Add Zod schemas for portal JSON responses (parity with lib/api.ts) so backend
 // shape changes fail fast instead of surfacing as undefined deep in UI.
 
+import { inTime } from "@/lib/in-time";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const TOKEN_KEY = "facility_portal_session";
 
@@ -123,221 +125,202 @@ type StoredPortalSession = PortalToken & {
   refresh_expires_at: number;
 };
 
+/** The free server can take a minute to wake up, so wait longer than that. */
+const PATIENCE = 90_000;
+
 async function parseJson<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    let detail = `${response.status} ${response.statusText}`;
+    let text = `${response.status} ${response.statusText}`;
     try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
+      const { detail } = (await response.json()) as { detail?: string | { loc?: unknown[]; msg?: string }[] };
+      if (typeof detail === "string") text = detail;
+      else if (detail?.[0]) {
+        text = `Check “${String(detail[0].loc?.at(-1) ?? "your answers").replace(/_/g, " ")}”. ${detail[0].msg ?? ""}`.trim();
+      }
     } catch {
       // Keep the HTTP status when the response is not JSON.
     }
-    throw new Error(detail);
+    throw Object.assign(new Error(text), { status: response.status });
   }
   return (await response.json()) as T;
 }
+export const isSignedOut = (error: unknown) => (error as { status?: number } | null)?.status === 401;
 
-function authHeaders(): HeadersInit {
-  const session = getStoredPortalSession();
-  return session ? { authorization: `Bearer ${session.access_token}` } : {};
+type Request = { method?: "GET" | "POST" | "PATCH"; json?: unknown; form?: FormData; token?: string };
+function send(path: string, { method = "GET", json, form, token }: Request = {}) {
+  return fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: {
+      ...(json === undefined ? {} : { "content-type": "application/json" }),
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
+    signal: inTime(form ? 2 * PATIENCE : PATIENCE),
+  });
 }
+const ask = async <T>(path: string, request?: Request) => parseJson<T>(await send(path, request));
+
+/** The same, signed in. Renews the sign-in when it runs out, so nobody loses a half-filled form. */
+async function askSignedIn<T>(path: string, request?: Request): Promise<T> {
+  let session = getStoredPortalSession();
+  if (session && session.access_expires_at < Date.now() + 30_000) session = await renew(session);
+  const response = await send(path, { ...request, token: session?.access_token });
+  if (response.status !== 401 || !session) return parseJson<T>(response);
+  session = await renew(session);
+  return ask<T>(path, { ...request, token: session.access_token });
+}
+
+/** Where a browser blocks storage, the sign-in lasts until the tab closes. */
+let memory: string | null = null;
 
 export function getStoredPortalSession(): StoredPortalSession | null {
   if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(TOKEN_KEY);
-  if (!raw) return null;
+  let raw = memory;
   try {
-    return JSON.parse(raw) as StoredPortalSession;
+    raw = window.localStorage.getItem(TOKEN_KEY);
   } catch {
-    window.localStorage.removeItem(TOKEN_KEY);
+    // Blocked. Use the copy in memory.
+  }
+  try {
+    const session = JSON.parse(raw ?? "null") as StoredPortalSession | null;
+    return session?.access_token ? session : null;
+  } catch {
+    clearPortalSession();
     return null;
   }
 }
 
-export function savePortalToken(token: PortalToken) {
+export function savePortalToken(token: PortalToken): StoredPortalSession {
   const now = Date.now();
   const stored: StoredPortalSession = {
     ...token,
     access_expires_at: now + token.expires_in_seconds * 1000,
     refresh_expires_at: now + token.refresh_expires_in_seconds * 1000,
   };
-  window.localStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
+  memory = JSON.stringify(stored);
+  try {
+    window.localStorage.setItem(TOKEN_KEY, memory);
+  } catch {
+    // Blocked or full. The copy in memory is enough.
+  }
+  return stored;
 }
 
 export function clearPortalSession() {
-  if (typeof window !== "undefined") window.localStorage.removeItem(TOKEN_KEY);
+  memory = null;
+  try {
+    window.localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Nothing was stored.
+  }
 }
 
-export async function submitRegistration(payload: RegistrationPayload) {
-  const response = await fetch(`${API_BASE_URL}/portal/register`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  return parseJson<{
+export function submitRegistration(payload: RegistrationPayload) {
+  return ask<{
     registration_id: string;
     status: string;
     matched_facility_id?: string | null;
     match_confidence?: number | null;
-  }>(response);
+  }>("/portal/register", { method: "POST", json: payload });
 }
 
-export async function getRegistration(registrationId: string) {
-  const response = await fetch(`${API_BASE_URL}/portal/register/${registrationId}`);
-  return parseJson<Record<string, unknown>>(response);
-}
+export const getRegistration = (registrationId: string) =>
+  ask<Record<string, unknown>>(`/portal/register/${encodeURIComponent(registrationId)}`);
 
 export async function login(email: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/portal/login`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
-  const token = await parseJson<PortalToken>(response);
-  savePortalToken(token);
-  return token;
+  return savePortalToken(await ask<PortalToken>("/portal/login", { method: "POST", json: { email, password } }));
 }
 
-export async function refreshToken() {
-  const session = getStoredPortalSession();
-  if (!session) throw new Error("No portal session.");
-  const response = await fetch(`${API_BASE_URL}/portal/token/refresh`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ refresh_token: session.refresh_token }),
-  });
-  const token = await parseJson<PortalToken>(response);
-  savePortalToken(token);
-  return token;
+/**
+ * A renewal token works once, and the server treats a second use as theft and signs everyone out.
+ * So one request at a time renews, across every open tab, and the rest pick up its result.
+ */
+let renewing: Promise<StoredPortalSession> | null = null;
+function renew(old: StoredPortalSession) {
+  const run = async () => {
+    const now = getStoredPortalSession();
+    if (now && now.access_token !== old.access_token) return now;
+    try {
+      return savePortalToken(
+        await ask<PortalToken>("/portal/token/refresh", { method: "POST", json: { refresh_token: old.refresh_token } }),
+      );
+    } catch (error) {
+      if (isSignedOut(error)) clearPortalSession();
+      throw error;
+    }
+  };
+  renewing ??= (async () => (navigator.locks ? await navigator.locks.request("maarg-portal-renew", run) : await run()))()
+    .finally(() => { renewing = null; });
+  return renewing;
 }
 
 export async function logout() {
   const session = getStoredPortalSession();
   if (session) {
-    await fetch(`${API_BASE_URL}/portal/logout`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ refresh_token: session.refresh_token }),
-    }).catch(() => undefined);
+    await send("/portal/logout", { method: "POST", json: { refresh_token: session.refresh_token } }).catch(() => undefined);
   }
   clearPortalSession();
 }
 
-export async function getCurrentPortalUser() {
-  const response = await fetch(`${API_BASE_URL}/portal/me`, {
-    headers: authHeaders(),
-  });
-  return parseJson<PortalMe>(response);
-}
+export const getCurrentPortalUser = () => askSignedIn<PortalMe>("/portal/me");
 
 export async function changePassword(currentPassword: string, newPassword: string) {
-  const response = await fetch(`${API_BASE_URL}/portal/password/change`, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...authHeaders() },
-    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  const done = await askSignedIn<{ ok: boolean }>("/portal/password/change", {
+    method: "POST", json: { current_password: currentPassword, new_password: newPassword },
   });
-  const done = await parseJson<{ ok: boolean }>(response);
   // The server signs out every device when a password changes. Sign this one back in.
   const email = getStoredPortalSession()?.email;
   if (email) await login(email, newPassword);
   return done;
 }
 
-export async function getDashboard() {
-  const response = await fetch(`${API_BASE_URL}/portal/facility/me`, {
-    headers: authHeaders(),
-  });
-  return parseJson<Dashboard>(response);
-}
+export const getDashboard = () => askSignedIn<Dashboard>("/portal/facility/me");
+export const getUpdateFields = () => askSignedIn<UpdateField[]>("/portal/updates/fields");
 
-export async function getUpdateFields() {
-  const response = await fetch(`${API_BASE_URL}/portal/updates/fields`, {
-    headers: authHeaders(),
-  });
-  return parseJson<UpdateField[]>(response);
-}
-
-export async function submitUpdate(payload: {
+export const submitUpdate = (payload: {
   field_name: string;
   new_value: unknown;
   justification: string;
   proof_media_ids: string[];
   old_value?: unknown;
-}) {
-  const response = await fetch(`${API_BASE_URL}/portal/updates`, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...authHeaders() },
-    body: JSON.stringify(payload),
-  });
-  return parseJson<UpdateRequest>(response);
-}
+}) => askSignedIn<UpdateRequest>("/portal/updates", { method: "POST", json: payload });
 
-export async function uploadProof(payload: {
+export function uploadProof(payload: {
   file: File;
   location_lat: number;
   location_lon: number;
   location_accuracy_m: number;
   location_captured_at: string;
 }) {
-  const formData = new FormData();
-  formData.set("file", payload.file);
-  formData.set("location_lat", String(payload.location_lat));
-  formData.set("location_lon", String(payload.location_lon));
-  formData.set("location_accuracy_m", String(payload.location_accuracy_m));
-  formData.set("location_captured_at", payload.location_captured_at);
-  const response = await fetch(`${API_BASE_URL}/portal/proof/upload`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: formData,
-  });
-  return parseJson<ProofMedia>(response);
+  const form = new FormData();
+  for (const [name, value] of Object.entries(payload)) form.set(name, value instanceof File ? value : String(value));
+  return askSignedIn<ProofMedia>("/portal/proof/upload", { method: "POST", form });
 }
 
-export async function adminListRegistrations(adminToken: string) {
-  const response = await fetch(`${API_BASE_URL}/portal/admin/registrations`, {
-    headers: { authorization: `Bearer ${adminToken}` },
-  });
-  return parseJson<Array<Record<string, unknown>>>(response);
-}
+export const adminListRegistrations = (adminToken: string) =>
+  ask<Array<Record<string, unknown>>>("/portal/admin/registrations", { token: adminToken });
+export const adminListUpdates = (adminToken: string) =>
+  ask<UpdateRequest[]>("/portal/admin/updates", { token: adminToken });
 
-export async function adminListUpdates(adminToken: string) {
-  const response = await fetch(`${API_BASE_URL}/portal/admin/updates`, {
-    headers: { authorization: `Bearer ${adminToken}` },
-  });
-  return parseJson<UpdateRequest[]>(response);
-}
-
-export async function adminReviewRegistration(
+export const adminReviewRegistration = (
   adminToken: string,
   registrationId: string,
   payload: { status: string; matched_facility_id?: string; reviewer_notes?: string },
-) {
-  const response = await fetch(`${API_BASE_URL}/portal/admin/registrations/${registrationId}`, {
-    method: "PATCH",
-    headers: { "content-type": "application/json", authorization: `Bearer ${adminToken}` },
-    body: JSON.stringify(payload),
-  });
-  return parseJson<Record<string, unknown>>(response);
-}
+) => ask<Record<string, unknown>>(`/portal/admin/registrations/${encodeURIComponent(registrationId)}`, {
+  method: "PATCH", json: payload, token: adminToken,
+});
 
-export async function adminReviewUpdate(
+export const adminReviewUpdate = (
   adminToken: string,
   requestId: string,
   payload: { status: string; reviewer_notes?: string; proof_verified: boolean },
-) {
-  const response = await fetch(`${API_BASE_URL}/portal/admin/updates/${requestId}`, {
-    method: "PATCH",
-    headers: { "content-type": "application/json", authorization: `Bearer ${adminToken}` },
-    body: JSON.stringify(payload),
-  });
-  return parseJson<UpdateRequest>(response);
-}
+) => ask<UpdateRequest>(`/portal/admin/updates/${encodeURIComponent(requestId)}`, {
+  method: "PATCH", json: payload, token: adminToken,
+});
 
 /** A proof file as an object URL. Show it only in an <img> or save it: elsewhere a file could run code. */
 export async function adminProofFile(adminToken: string, mediaId: string) {
-  const response = await fetch(`${API_BASE_URL}/portal/admin/proof/${encodeURIComponent(mediaId)}/file`, {
-    headers: { authorization: `Bearer ${adminToken}` },
-  });
+  const response = await send(`/portal/admin/proof/${encodeURIComponent(mediaId)}/file`, { token: adminToken });
   if (!response.ok) await parseJson(response);
   const blob = await response.blob();
   return { url: URL.createObjectURL(blob), pdf: blob.type === "application/pdf" };

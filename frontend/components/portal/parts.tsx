@@ -39,6 +39,7 @@ export function Waiting({ children }: { children: ReactNode }) {
 
 /** Turn a failed request into something a person can act on. */
 export function problemText(error: unknown) {
+  if (error instanceof DOMException && /Timeout|Abort/.test(error.name)) return "The server took too long to answer. Try again in a moment.";
   const text = error instanceof Error ? error.message : String(error);
   if (/failed to fetch|networkerror|load failed/i.test(text)) {
     return "We couldn't reach the server. Check your connection and try again.";

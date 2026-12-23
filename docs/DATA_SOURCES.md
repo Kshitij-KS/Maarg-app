@@ -8,7 +8,7 @@
 | Towns and districts | [GeoNames](https://www.geonames.org/), through the npm package `cities.json` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | India only, duplicates merged |
 | Street map, and real hospitals nearby | [OpenStreetMap](https://www.openstreetmap.org/copyright), served by [OpenFreeMap](https://openfreemap.org) | [ODbL](https://opendatacommons.org/licenses/odbl/) | Our own colours. No country or state borders are drawn |
 | Reading text | [Figtree](https://github.com/erikdkennedy/figtree) by Erik Kennedy | SIL Open Font License 1.1 | Latin letters only, two weights |
-| Titles | [Anek](https://github.com/EkType/Anek) by Ek Type | SIL Open Font License 1.1 | Latin letters only, one wide, heavy style |
+| Titles | [Anek](https://github.com/EkType/Anek) by Ek Type | SIL Open Font License 1.1 | Latin and Hindi letters, one weight. The Hindi file holds the letter shapes Maarg's titles use |
 
 The site credits the PIN code and town sources on `/about`. Both licences require it, so keep that text.
 

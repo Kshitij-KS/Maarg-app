@@ -2,18 +2,32 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
-ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
-LongText = Annotated[str, StringConstraints(max_length=2000)]
+# Control letters, and marks that reverse the reading order: a reviewer would see something
+# other than what was sent. The joiners that Hindi needs are kept.
+_HIDDEN = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+
+
+def visible(text: str) -> str:
+    return _HIDDEN.sub("", text.replace("\r\n", "\n"))
+
+
+ShortText = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=300), AfterValidator(visible)
+]
+LongText = Annotated[str, StringConstraints(max_length=2000), AfterValidator(visible)]
 Password = Annotated[str, StringConstraints(max_length=200)]
 Email = Annotated[
     str,
     StringConstraints(
-        strip_whitespace=True, max_length=254, pattern=r"^[^\s@<>\"']+@[^\s@<>\"']+\.[^\s@<>\"']+$"
+        strip_whitespace=True,
+        max_length=254,
+        pattern=r"^[^\s\p{C}@<>\"']+@[^\s\p{C}@<>\"']+\.[^\s\p{C}@<>\"']+$",
     ),
 ]
 # An empty box, or a web page. Never "javascript:".

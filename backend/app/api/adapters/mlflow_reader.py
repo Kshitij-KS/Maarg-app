@@ -5,7 +5,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from app.api.schemas import TraceResponse, TraceSpan
-from app.reasoning.tracing.mlflow_setup import fallback_trace_spans, init_mlflow
+from app.reasoning.tracing.mlflow_setup import (
+    active_mlflow,
+    fallback_trace_spans,
+    init_mlflow,
+)
 
 
 def _scalar(value: object) -> str | int | float | bool | None:
@@ -55,9 +59,8 @@ def get_trace(trace_id: str) -> TraceResponse:
             ],
         )
 
-    try:
-        import mlflow
-    except ModuleNotFoundError:
+    mlflow = active_mlflow()
+    if mlflow is None:
         return TraceResponse(trace_id=trace_id, found=False, spans=[])
 
     init_mlflow()

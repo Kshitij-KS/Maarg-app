@@ -18,6 +18,7 @@ import os
 import time
 from collections.abc import Callable
 from functools import wraps
+from threading import RLock
 from typing import Any, TypeVar
 
 from dotenv import load_dotenv
@@ -47,12 +48,17 @@ class TimedLRUCache:
         self.ttl_seconds = ttl_seconds
         # key -> (value, timestamp, access_count)
         self._cache: dict[str, tuple[Any, float, int]] = {}
+        self._lock = RLock()
         self._access_counter = 0
         self._hits = 0
         self._misses = 0
     
     def get(self, key: str) -> Any | None:
         """Get value from cache. Returns None if expired or missing."""
+        with self._lock:
+            return self._get(key)
+
+    def _get(self, key: str) -> Any | None:
         if key not in self._cache:
             self._misses += 1
             return None
@@ -75,6 +81,10 @@ class TimedLRUCache:
     
     def set(self, key: str, value: Any) -> None:
         """Set value in cache with automatic TTL and size management."""
+        with self._lock:
+            self._set(key, value)
+
+    def _set(self, key: str, value: Any) -> None:
         current_time = time.time()
         
         # Evict oldest entries if at capacity
@@ -87,14 +97,13 @@ class TimedLRUCache:
     
     def delete(self, key: str) -> bool:
         """Delete a specific key from cache. Returns True if deleted."""
-        if key in self._cache:
-            del self._cache[key]
-            return True
-        return False
+        with self._lock:
+            return self._cache.pop(key, None) is not None
     
     def clear(self) -> None:
         """Clear all cached entries."""
-        self._cache.clear()
+        with self._lock:
+            self._cache.clear()
         LOGGER.info("Cache cleared")
     
     def _evict_oldest(self) -> None:
@@ -250,6 +259,8 @@ def cached(
     cache = cache_instance if cache_instance else get_global_cache()
     
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
+        loading = RLock()
+
         @wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> T:
             if not enabled:
@@ -265,12 +276,15 @@ def cached(
                 LOGGER.debug("Cache HIT for %s", cache_key)
                 return cached_value
             
-            # Execute function and cache result
-            LOGGER.debug("Cache MISS for %s, executing function", cache_key)
-            result = func(*args, **kwargs)
-            cache.set(cache_key, result)
-            
-            return result
+            # When the data runs out in a crowd, one request loads it and the rest wait.
+            with loading:
+                cached_value = cache.get(cache_key)
+                if cached_value is not None:
+                    return cached_value
+                LOGGER.debug("Cache MISS for %s, executing function", cache_key)
+                result = func(*args, **kwargs)
+                cache.set(cache_key, result)
+                return result
         
         # Expose cache invalidation method
         def invalidate(*args: Any, **kwargs: Any) -> bool:

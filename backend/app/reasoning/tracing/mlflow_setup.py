@@ -9,6 +9,7 @@ import time
 import uuid
 from collections import OrderedDict
 from collections.abc import Callable
+from contextlib import suppress
 from contextvars import ContextVar
 from threading import Lock
 from typing import Any, ParamSpec, TypeVar
@@ -27,6 +28,12 @@ def _mlflow_enabled() -> bool:
     return os.getenv("MLFLOW_ENABLED", "false").strip().lower() in _TRUE_VALUES
 
 
+def _local_store() -> None:
+    # A server whose disk can't be written to must still answer.
+    with suppress(OSError):
+        os.makedirs(os.getenv("MLFLOW_TRACKING_URI", "./mlruns"), exist_ok=True)
+
+
 def _fallback_trace_limit() -> int:
     raw_limit = os.getenv("MLFLOW_FALLBACK_TRACE_LIMIT", "25")
     try:
@@ -35,7 +42,8 @@ def _fallback_trace_limit() -> int:
         return 25
 
 
-def _mlflow() -> Any | None:
+def active_mlflow() -> Any | None:
+    """The library when it is switched on. Loading it takes seconds and a lot of memory."""
     if not _mlflow_enabled():
         return None
     try:
@@ -62,9 +70,9 @@ def _store_span(trace_id: str, span: dict[str, Any]) -> None:
 def init_mlflow(experiment_name: str | None = None) -> None:
     """Initialize local or Databricks-backed MLflow tracking."""
 
-    mlflow = _mlflow()
+    mlflow = active_mlflow()
     if mlflow is None:
-        os.makedirs(os.getenv("MLFLOW_TRACKING_URI", "./mlruns"), exist_ok=True)
+        _local_store()
         return
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "./mlruns")
     experiment = experiment_name or os.getenv("MLFLOW_EXPERIMENT_NAME", "hacknation-reasoning")
@@ -79,7 +87,7 @@ def traced(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
     `mlflow.get_active_trace_id()` to access the current trace id.
     """
 
-    mlflow = _mlflow()
+    mlflow = active_mlflow()
 
     def decorator(func: Callable[P, R]) -> Callable[P, R]:
         if mlflow is None:
@@ -97,7 +105,7 @@ def traced(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                     "attributes": {},
                 }
                 _remember_fallback_span(trace_id, span)
-                os.makedirs(os.getenv("MLFLOW_TRACKING_URI", "./mlruns"), exist_ok=True)
+                _local_store()
                 try:
                     return func(*args, **kwargs)
                 finally:
@@ -125,7 +133,7 @@ def traced(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
 def current_trace_id() -> str:
     """Return the active trace id or the last trace id in this thread."""
 
-    mlflow = _mlflow()
+    mlflow = active_mlflow()
     if mlflow is None:
         return _ACTIVE.get() or _LAST.get()
     active = mlflow.get_active_trace_id()
@@ -138,7 +146,7 @@ def current_trace_id() -> str:
 def set_trace_attributes(attributes: dict[str, int | float | str | bool | None]) -> None:
     """Attach attributes to the current active MLflow span, if one exists."""
 
-    mlflow = _mlflow()
+    mlflow = active_mlflow()
     if mlflow is None:
         if _ACTIVE.get():
             spans = _FALLBACK_TRACES.get(_ACTIVE.get(), [])

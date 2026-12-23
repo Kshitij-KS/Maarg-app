@@ -57,14 +57,22 @@ def _gps_to_decimal(value: Any, ref: str) -> float | None:
     try:
         degrees, minutes, seconds = value
         decimal = float(degrees) + (float(minutes) / 60) + (float(seconds) / 3600)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+    if not 0 <= decimal <= 180:
         return None
     return -decimal if ref in {"S", "W"} else decimal
 
 
 def extract_exif(image_bytes: bytes) -> dict[str, Any]:
-    """Extract EXIF metadata when Pillow is available and the file is an image."""
+    """When and where a photo says it was taken.
 
+    Only for JPEG. Reading these details from a PNG or WebP unpacks the whole picture, and a
+    tiny file can unpack to gigabytes.
+    """
+
+    if kind_of_file(image_bytes) != "image/jpeg":
+        return {}
     try:
         from PIL import ExifTags, Image
     except ImportError:
@@ -104,6 +112,11 @@ def extract_exif(image_bytes: bytes) -> dict[str, Any]:
     }
 
 
+def _utc(when: datetime) -> datetime:
+    """A time sent without a zone counts as UTC. Python refuses to compare the two kinds."""
+    return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
 def create_proof_media(
     facility_id: str,
     payload: ProofUploadCreate,
@@ -130,7 +143,7 @@ def create_proof_media(
     timestamp_discrepancy = False
     if isinstance(exif_datetime, datetime):
         timestamp_discrepancy = (
-            abs((payload.location_captured_at - exif_datetime).total_seconds()) > 300
+            abs((_utc(payload.location_captured_at) - exif_datetime).total_seconds()) > 300
         )
 
     return ProofMedia(
@@ -145,7 +158,7 @@ def create_proof_media(
         location_lat=payload.location_lat,
         location_lon=payload.location_lon,
         location_accuracy_m=payload.location_accuracy_m,
-        location_captured_at=payload.location_captured_at,
+        location_captured_at=_utc(payload.location_captured_at),
         exif_datetime=exif_datetime if isinstance(exif_datetime, datetime) else None,
         exif_gps_lat=exif_lat if isinstance(exif_lat, float) else None,
         exif_gps_lon=exif_lon if isinstance(exif_lon, float) else None,

@@ -23,7 +23,7 @@ CapturedAt = Annotated[datetime, Form()]
 
 
 @router.post("/proof/upload", response_model=ProofMedia)
-async def upload_proof(
+def upload_proof(
     user: CurrentPortalUser,
     file: ProofFile,
     location_lat: LocationLat,
@@ -32,7 +32,7 @@ async def upload_proof(
     location_captured_at: CapturedAt,
     update_request_id: OptionalRequestId = None,
 ) -> ProofMedia:
-    file_bytes = await file.read()
+    file_bytes = file.file.read()
     if not file_bytes:
         raise HTTPException(status_code=422, detail="Proof file is empty.")
     # Read from the file itself. The name and type the sender gives can be anything.

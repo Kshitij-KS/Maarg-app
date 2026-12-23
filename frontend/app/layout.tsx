@@ -8,7 +8,12 @@ import { DOTS_URL } from "@/lib/dots";
 import "./globals.css";
 
 const text = localFont({ src: "./fonts/figtree.woff2", weight: "400 700", variable: "--font-text", display: "swap" });
-const head = localFont({ src: "./fonts/anek-head.woff2", weight: "760", variable: "--font-head", display: "swap" });
+const head = localFont({ src: "./fonts/anek-head.woff2", weight: "660", variable: "--font-head", display: "swap" });
+/** Fetched only by a page that has Hindi in a title. */
+const headHindi = localFont({
+  src: "./fonts/anek-head-hi.woff2", weight: "660", variable: "--font-head-hi", display: "swap", preload: false,
+  adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+0900-097F, U+200C-200D" }],
+});
 
 export const metadata: Metadata = {
   title: { default: "Maarg: find a hospital that can treat you", template: "%s | Maarg" },
@@ -27,7 +32,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${text.variable} ${head.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${text.variable} ${head.variable} ${headHindi.variable}`}>
       <head><link rel="preload" href={DOTS_URL} as="fetch" crossOrigin="anonymous" /></head>
       <body>
         <Shell>{children}</Shell>

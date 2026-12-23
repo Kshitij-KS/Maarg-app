@@ -13,6 +13,7 @@ from app.portal.db.gold_reader import facility_by_id
 from app.portal.db.portal_tables import (
     append_record,
     approved_updates,
+    exclusive,
     proof_media_by_id,
     replace_record,
     update_request_by_id,
@@ -154,9 +155,17 @@ def review_update_request(
     payload: UpdateReviewRequest,
     reviewer_id: AdminReviewer,
 ) -> UpdateRequest:
+    # One decision at a time, and only one: an approved change is already on its way.
+    with exclusive:
+        return _decide(request_id, payload, reviewer_id)
+
+
+def _decide(request_id: str, payload: UpdateReviewRequest, reviewer_id: str) -> UpdateRequest:
     existing = update_request_by_id(request_id)
     if existing is None:
         raise HTTPException(status_code=404, detail="Update request not found.")
+    if existing.status in {"approved", "rejected"}:
+        raise HTTPException(status_code=409, detail="This change has already been decided.")
     if payload.status == "approved" and existing.requires_proof and not payload.proof_verified:
         raise HTTPException(
             status_code=422,

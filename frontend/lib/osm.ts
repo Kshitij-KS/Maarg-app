@@ -1,5 +1,6 @@
 import type { Point } from "@/lib/assess";
 import { haversineKm } from "@/lib/geo";
+import { inTime } from "@/lib/in-time";
 import { toX, toY } from "@/lib/mercator";
 
 /** Real hospitals near a point, from the open street map. Maarg knows only that they exist. */
@@ -10,7 +11,7 @@ const Z = 14;
 
 /** Nine map squares, about 3 km each way. Called only when someone asks. */
 export async function realHospitals(from: Point, limit = 8): Promise<RealHospital[]> {
-  const signal = AbortSignal.timeout(15_000);
+  const signal = inTime(15_000);
   const get = async (url: string) => {
     const r = await fetch(url, { signal });
     if (!r.ok) throw new Error(`${url} ${r.status}`);

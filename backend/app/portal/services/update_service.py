@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from typing import Any, TypedDict
 
 from app.portal.schemas.portal_schemas import FieldCategory
@@ -215,6 +216,11 @@ def validate_update_value(
         raise ValueError(f"`{field_name}` is too long.")
     if value_type == "int" and (not isinstance(value, int) or isinstance(value, bool)):
         raise ValueError(f"`{field_name}` must be an integer.")
+    if value_type == "int":
+        this_year = datetime.now(UTC).year
+        low, high = (1500, this_year) if field_name == "year_established" else (0, 100_000)
+        if not low <= value <= high:
+            raise ValueError(f"`{field_name}` must be between {low} and {high}.")
     if value_type == "str" and not isinstance(value, str):
         raise ValueError(f"`{field_name}` must be text.")
     if value_type == "list[str]" and (
