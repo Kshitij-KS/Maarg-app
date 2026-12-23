@@ -110,7 +110,8 @@ def test_nonsense_searches_are_refused_not_crashed_on(body: str) -> None:
     response = client.post(
         "/api/query", content=body, headers={"content-type": "application/json"}
     )
-    assert response.status_code == 422
+    # How deep nesting is refused depends on the Python version.
+    assert response.status_code in ({400, 422} if body.startswith("[") else {422})
 
 
 def test_only_our_own_site_may_call_from_a_browser() -> None:
